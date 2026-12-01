@@ -1523,7 +1523,7 @@ let slidJust=false;
    Lands on the existing appTraining/completeScreen; the backend branches on contentKey ->
    updateLibraryContentTracking (userId from auth, contentKey from here). Swap the *.app.link base
    with the real branch link configured to route to appTraining/completeScreen with these params. */
-const COMPLETE_DEEPLINK=(function(){var q=new URLSearchParams(location.search);var ctid=q.get('contentTrackingId'),ctk=q.get('chapterTrackingId'),ck=q.get('contentKey'),chid=q.get('chapterId');if(ctid&&ctk)return 'ucprovider://open/rn_page?route=ucAcademy/chapterDetails&chapterTrackingId='+ctk+'&completedContentTrackingId='+ctid;if(ck&&chid)return 'ucprovider://open/rn_page?route=ucAcademy/libraryChapterDetails&chapterId='+chid+'&completedContentKey='+ck;return '';})();
+const COMPLETE_DEEPLINK=(function(){var q=new URLSearchParams(location.search);var ctid=q.get('contentTrackingId'),ctk=q.get('chapterTrackingId'),ck=q.get('contentKey'),chid=q.get('chapterId');if(ctid&&ctk)return 'https://partnerapp.urbanclap.com/rn_page?route=ucAcademy/chapterDetails&chapterTrackingId='+ctk+'&completedContentTrackingId='+ctid;if(ck&&chid)return 'https://partnerapp.urbanclap.com/rn_page?route=ucAcademy/libraryChapterDetails&chapterId='+chid+'&completedContentKey='+ck;return '';})();
 const A={
  noop(){return false;},
  back(){back();}, soon(){toast(L('This option is not in the demo yet','Ye option demo mein abhi band hai'));return false;},
