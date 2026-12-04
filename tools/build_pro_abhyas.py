@@ -13,7 +13,7 @@ Usage:
 
   deeplink_base  the full deeplink prefix the encoded flowType is appended to:
                  dev:  ucprovider://open/rn_page?route=appTraining/completeScreen&flowType=
-                 prod: https://partnerapp.urbanclap.com/appTraining/
+                 prod: https://partnerapp.urbanclap.com/rn_page?route=appTraining/completeScreen&flowType=
 """
 import json
 import os

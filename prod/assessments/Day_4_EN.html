@@ -2473,7 +2473,7 @@ render();loadBank().then(()=>evalStart({mode:'general',key:window.PA_TEST_KEY}))
  var q=new URLSearchParams(location.search);
  var assessmentTrackingId=q.get('assessmentTrackingId'),chapterTrackingId=q.get('chapterTrackingId');
  if(!assessmentTrackingId)return;
- var DEEPLINK_BASE="https://partnerapp.urbanclap.com/appTraining/";
+ var DEEPLINK_BASE="https://partnerapp.urbanclap.com/rn_page?route=appTraining/completeScreen&flowType=";
  var b64url=function(s){return btoa(s).split('+').join('-').split('/').join('_').replace(/=+$/,'');};
  var completionUrl=null;
  var buildCompletionUrl=function(){
