@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Add the UC app hooks to Pro-Abhyas single-task test HTMLs.
 
-The hooks only act when the page is opened from the UC app, i.e. the URL has
-assessmentTrackingId and chapterTrackingId (added by provider-training-service).
+The hooks only act when the page is opened from the UC app, i.e. the URL carries
+the assessmentTrackingId / chapterTrackingId query params (added by
+provider-training-service). On finish the hook builds
+{assessmentTrackingId, chapterTrackingId, score:{received,total}}, base64url-encodes
+it into flowType=html.<...> and returns via the app-training complete screen.
 Opened any other way, the page behaves exactly like the original.
 
 Usage:
   build_pro_abhyas.py <deeplink_base> <out_dir> <html> [<html> ...]
 
-  deeplink_base  dev:  ucprovider://open/rn_page
-                 prod: https://partnerapp.urbanclap.com/rn_page
+  deeplink_base  the full deeplink prefix the encoded flowType is appended to:
+                 dev:  ucprovider://open/rn_page?route=appTraining/completeScreen&flowType=
+                 prod: https://partnerapp.urbanclap.com/appTraining/
 """
 import json
 import os
@@ -18,7 +22,7 @@ import sys
 HEAD_HOOK = """<script>/* UC app: open without a Pro-Abhyas login or the shared bundle files */
 (function(){try{
  var q=new URLSearchParams(location.search);
- if(!q.get('assessmentTrackingId')||!q.get('chapterTrackingId'))return;
+ if(!q.get('assessmentTrackingId'))return;
  if(!localStorage.getItem('pa_user'))localStorage.setItem('pa_user',JSON.stringify({guest:true}));
  localStorage.setItem('pa_lang',JSON.stringify(q.get('lang')==='hi'?'hing':'en'));
  var emptyBank=function(){return new Response('{}',{status:200,headers:{'Content-Type':'application/json'}});};
@@ -37,19 +41,19 @@ HEAD_HOOK = """<script>/* UC app: open without a Pro-Abhyas login or the shared 
 </script>"""
 
 TAIL_HOOK = """
-/* UC app: once the test is finished, return to the course chapter with the score.
+/* UC app: once the test is finished, return via the app-training complete screen with the score.
    The score is stored by the UC backend, so the Pro-Abhyas trainer form is not sent. */
 (function(){try{
- var q=new URLSearchParams(location.search),assessmentTrackingId=q.get('assessmentTrackingId'),chapterTrackingId=q.get('chapterTrackingId');
- if(!assessmentTrackingId||!chapterTrackingId)return;
+ var q=new URLSearchParams(location.search);
+ var assessmentTrackingId=q.get('assessmentTrackingId'),chapterTrackingId=q.get('chapterTrackingId');
+ if(!assessmentTrackingId)return;
  var DEEPLINK_BASE=__DEEPLINK_BASE__;
+ var b64url=function(s){return btoa(s).split('+').join('-').split('/').join('_').replace(/=+$/,'');};
  var completionUrl=null;
  var buildCompletionUrl=function(){
   var sc=evalScores();
-  return DEEPLINK_BASE+'?route='+encodeURIComponent('ucAcademy/chapterDetails')
-   +'&chapterTrackingId='+encodeURIComponent(chapterTrackingId)
-   +'&completedAssessmentTrackingId='+encodeURIComponent(assessmentTrackingId)
-   +'&score='+encodeURIComponent(JSON.stringify({received:sc.total,total:sc.max}));
+  var payload={assessmentTrackingId:assessmentTrackingId,chapterTrackingId:chapterTrackingId,score:{received:sc.total,total:sc.max}};
+  return DEEPLINK_BASE+encodeURIComponent('html.'+b64url(JSON.stringify(payload)));
  };
  var linkify=function(){
   if(!completionUrl)return;
